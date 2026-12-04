@@ -176,8 +176,6 @@ stage() {
             program oriel-settings
             install -Dm644 "$desk/settings/oriel-settings.desktop" \
                 "$dest/usr/share/applications/oriel-settings.desktop"
-            doc oriel-desk "$desk/README.md"
-            doc oriel-desk "$desk/settings/IPC.md" oriel-settings/IPC.md
             license oriel-desk "$desk/LICENSE"
             # The services it shows: notifications, Nearby Share, screen
             # recording, the input method and the on-screen keyboard.
@@ -204,8 +202,6 @@ stage() {
             for file in "$portal"/dbus/*.service; do
                 filled "$file" 644 "/usr/share/dbus-1/services/${file##*/}"
             done
-            doc oriel-desk "$portal/README.md" xdg-desktop-portal-oriel/README.md
-            doc oriel-desk "$portal/IPC.md" xdg-desktop-portal-oriel/IPC.md
             # The window that sends through Nearby Share, which file
             # managers offer.
             program oriel-share-ui

@@ -118,15 +118,6 @@ out=${ORIEL_OUT:-$here/out/$distro}
 cache=${ORIEL_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/oriel-packaging/$distro}
 mkdir -p "$out" "$cache"
 
-# Debian's image has no certificates until it installs them, which it
-# does over https with the host's.
-ca=
-for file in /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt \
-    /etc/pki/tls/certs/ca-bundle.crt; do
-    [ -f "$file" ] && { ca=$file; break; }
-done
-[ -n "$ca" ] || { echo "no certificates of this machine's found to lend the image" >&2; exit 1; }
-
 fresh=()
 [ "${ORIEL_FRESH:-0}" = 1 ] && fresh=(--no-cache --pull=always)
 # podman hands the proxy's variables on to what the image is built with
@@ -138,7 +129,7 @@ if [ -n "${ORIEL_PROXY:-}" ]; then
 fi
 version=()
 [ -z "${ORIEL_VERSION:-}" ] || version=(--env "ORIEL_VERSION=$ORIEL_VERSION")
-podman build "${fresh[@]}" "${network[@]:0:1}" -t "oriel-build-$distro" -v "$ca:/run/host-ca.crt:ro" \
+podman build "${fresh[@]}" "${network[@]:0:1}" -t "oriel-build-$distro" \
     -f "$here/containers/$distro.Containerfile" "$here/containers"
 
 # keep-id: the user inside is the one outside, so that makepkg is not
