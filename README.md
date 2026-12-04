@@ -2,6 +2,15 @@
 
 Oriel is a Wayland desktop for Linux, written in Rust from the compositor up: a stacking compositor of its own (no wlroots, smithay or libwayland), an interface with a dock, quick settings, notifications, a lock screen and a settings window, and the services behind them.
 
+![The desktop, with the file manager and the settings window](docs/screenshots/desktop.webp)
+
+| | |
+|---|---|
+| ![The overview](docs/screenshots/overview.webp) | ![The applications](docs/screenshots/applications.webp) |
+| The overview, every window of a screen side by side | The applications, from the dock |
+| ![The date and the notifications](docs/screenshots/notifications.webp) | ![Quick settings in dark mode](docs/screenshots/quick-settings-dark.webp) |
+| The date and the notifications | Quick settings, in dark mode |
+
 This repository ties it together: the projects are submodules, and `packaging/` builds them into packages for Arch, Debian and Fedora, which every release carries.
 
 ## Install
@@ -49,3 +58,5 @@ Each distribution's packages are built in a container of it, so podman is all th
 ## License
 
 Each project has its own license: MIT, except oriel-airplay, which is GPL-3.0-or-later.
+
+The wallpaper in the screenshots is GNOME's "Glass Chip", from [gnome-backgrounds](https://gitlab.gnome.org/GNOME/gnome-backgrounds), under CC BY-SA 3.0.
