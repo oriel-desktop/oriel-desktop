@@ -1,0 +1,70 @@
+# A tag (v0.1.0, say) builds the packages of every group for Arch, Debian
+# and Fedora, each in that distribution's container (packaging/build.sh),
+# from the commits the submodules name, and puts them in a release of
+# that name.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Packages for ${{ matrix.distro }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [arch, debian, fedora]
+    steps:
+      # Three groups of Rust built in release, in their own target
+      # directories, with an image of the distribution: more than a
+      # runner has free at first.
+      - name: Make room
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      # The whole history, the submodules' too, as makepkg clones each
+      # repository from where it is checked out.
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          fetch-depth: 0
+
+      # A submodule is checked out on no branch, and makepkg takes what
+      # the branch HEAD names; the commit the submodule names is given
+      # one.
+      - name: Put each repository's commit on a branch
+        run: git submodule foreach --quiet 'git checkout -q -B main'
+
+      - name: Build
+        env:
+          ORIEL_VERSION: ${{ github.ref_name }}
+        run: ORIEL_VERSION=${ORIEL_VERSION#v} packaging/build.sh ${{ matrix.distro }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.distro }}
+          path: packaging/out/${{ matrix.distro }}
+          if-no-files-found: error
+
+  release:
+    name: Release
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          pattern: packages-*
+          merge-multiple: true
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          find packages -type f -print0 | xargs -0 \
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+              --title "$GITHUB_REF_NAME" --generate-notes

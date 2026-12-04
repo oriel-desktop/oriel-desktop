@@ -1,0 +1,15 @@
+# The projects published on GitHub are submodules (.gitmodules); this
+# one is a git repository of its own, kept only here.
+/oriel-shelter/
+
+# Kept beside the repositories but not in this one: notes, the manual,
+# scripts for this machine and what is read by Claude Code.
+/manual/
+/scripts/
+/assets/
+/IPC.md
+/CLAUDE.md
+/packaging/README.md
+
+# What an IDE keeps of the project.
+/.idea/

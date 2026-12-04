@@ -1,0 +1,87 @@
+# The compositor as an Arch package: oriel itself with the session
+# script, its units, the entry the display manager offers at login and
+# oriel-ctrl (the compositor's socket from the command line). It is
+# built from what is committed in the repositories beside this one
+# (../../../oriel, ../../../oriel-ctrl), or under ORIEL_REPOS when that
+# is set; what lies uncommitted in a working copy does not go along. How
+# it is built and where its files go is ../../recipe.sh, which Debian's
+# and Fedora's packages share.
+#
+#   cd packaging/arch/oriel && makepkg -si
+#
+# oriel depends on everything its session starts, oriel-desk among
+# them, which has a PKGBUILD of its own (../oriel-desk) and is to be
+# installed first.
+
+pkgname=oriel
+pkgver=0.1.0.r0.g0000000
+pkgrel=1
+pkgdesc='A stacking Wayland compositor'
+arch=(x86_64)
+url='https://github.com/oriel-desktop/oriel'
+license=(MIT)
+makedepends=(
+  cargo
+  git
+  pkgconf
+  # What oriel links to.
+  libdrm
+  libglvnd
+  libinput
+  libxkbcommon
+  mesa
+  seatd
+  systemd-libs
+)
+# With lto, makepkg has gcc compile the bits of C in the crates (libseat's
+# log handler) into gcc's own
+# bitcode, which the linker rustc uses cannot read.
+options=(!lto !debug)
+# oriel-ctrl was a package of its own before.
+provides=(oriel-ctrl)
+conflicts=(oriel-ctrl)
+replaces=(oriel-ctrl)
+depends=(
+  gcc-libs
+  glibc
+  libdrm
+  libglvnd
+  libinput
+  libxkbcommon
+  mesa
+  seatd
+  systemd-libs
+  # The text it draws itself: titles, menus and the task switcher.
+  ttf-font
+  # What the session starts beside the compositor: the interface (with
+  # the portal backend) and X11 programs.
+  oriel-desk
+  xwayland-satellite
+  # What the session runs: the journal (systemd-cat), the user's
+  # systemd and session bus, the lock of the display it chooses
+  # (flock), and the scale X11 programs are told (xrdb, wayland-info);
+  # and what oriel-run does: applications as services (systemd-run),
+  # and what opens a file (gio); and what oriel-webapp waits with
+  # (curl, flock).
+  curl
+  dbus
+  glib2
+  systemd
+  util-linux
+  wayland-utils
+  xorg-xrdb
+)
+optdepends=('chromium: web pages as applications of their own (oriel-webapp)')
+_repos=${ORIEL_REPOS:-$startdir/../../..}
+source=(
+  "oriel::git+file://$_repos/oriel"
+  "oriel-ctrl::git+file://$_repos/oriel-ctrl"
+  recipe.sh
+)
+sha256sums=(SKIP SKIP SKIP)
+
+pkgver() { "$srcdir/recipe.sh" version oriel "$srcdir"; }
+prepare() { "$srcdir/recipe.sh" fetch oriel "$srcdir"; }
+build() { "$srcdir/recipe.sh" build oriel "$srcdir"; }
+
+package() { "$srcdir/recipe.sh" stage oriel "$srcdir" "$pkgdir"; }

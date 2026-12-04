@@ -1,0 +1,24 @@
+[submodule "oriel"]
+	path = oriel
+	url = https://github.com/oriel-desktop/oriel.git
+	branch = main
+[submodule "oriel-ui"]
+	path = oriel-ui
+	url = https://github.com/oriel-desktop/oriel-ui.git
+	branch = main
+[submodule "oriel-ipc"]
+	path = oriel-ipc
+	url = https://github.com/oriel-desktop/oriel-ipc.git
+	branch = main
+[submodule "oriel-ctrl"]
+	path = oriel-ctrl
+	url = https://github.com/oriel-desktop/oriel-ctrl.git
+	branch = main
+[submodule "oriel-desk"]
+	path = oriel-desk
+	url = https://github.com/oriel-desktop/oriel-desk.git
+	branch = main
+[submodule "oriel-airplay"]
+	path = oriel-airplay
+	url = https://github.com/oriel-desktop/oriel-airplay.git
+	branch = main

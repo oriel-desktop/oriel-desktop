@@ -1,0 +1,36 @@
+# oriel-airplay as an Arch package: casting for the desktop, a service of
+# the user's, driven over its socket. It is built from what is committed
+# in the oriel-airplay repository beside this one (../../../oriel-airplay)
+# and in oriel's, whose wire format and protocols it speaks, cloned side
+# by side as they are kept; or from those under ORIEL_REPOS when that is
+# set. What lies uncommitted in the working copies does not go along.
+# How it is built and where its files go is ../../recipe.sh, which
+# Debian's and Fedora's packages share.
+#
+#   cd packaging/arch/oriel-airplay && makepkg -si
+
+pkgname=oriel-airplay
+pkgver=0.1.0.r0.g0000000
+pkgrel=1
+pkgdesc='Casting for the oriel desktop: mirrors a screen to AirPlay receivers'
+arch=(x86_64)
+url='https://github.com/oriel-desktop/oriel'
+license=(GPL-3.0-or-later)
+depends=(ffmpeg gcc-libs glibc mesa)
+optdepends=('pipewire-pulse: so that the sound of the machine can be read'
+            'libva-mesa-driver: encoding on AMD graphics, on the GPU'
+            'intel-media-driver: encoding on Intel graphics, on the GPU')
+makedepends=(cargo clang git pkgconf)
+options=(!lto !debug)
+_repos=${ORIEL_REPOS:-$startdir/../../..}
+source=(
+  "oriel-airplay::git+file://$_repos/oriel-airplay"
+  "oriel::git+file://$_repos/oriel"
+  recipe.sh
+)
+sha256sums=(SKIP SKIP SKIP)
+
+pkgver() { "$srcdir/recipe.sh" version oriel-airplay "$srcdir"; }
+prepare() { "$srcdir/recipe.sh" fetch oriel-airplay "$srcdir"; }
+build() { "$srcdir/recipe.sh" build oriel-airplay "$srcdir"; }
+package() { "$srcdir/recipe.sh" stage oriel-airplay "$srcdir" "$pkgdir"; }

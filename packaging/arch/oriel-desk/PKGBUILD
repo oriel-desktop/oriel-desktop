@@ -1,0 +1,120 @@
+# oriel-desk as an Arch package: the desktop's interface (the wallpaper,
+# the dock, the quick settings, notifications), oriel-config (which
+# keeps every program's settings), the settings window oriel-settings
+# and the lock oriel-desk-lock, drawn with oriel-ui; and the services
+# kept in its repository, which
+# were packages of their own before: notifications (oriel-notify),
+# Nearby Share (oriel-share, with the window oriel-share-ui), screen
+# recording (oriel-record), the input method oriel-im, whose settings
+# are a tab of oriel-settings, the on-screen keyboard oriel-osk,
+# which the bar shows and hides, and the portal backend
+# xdg-desktop-portal-oriel (with oriel-screencast, which shows a screen
+# through PipeWire, and which portal backend answers what). All of them
+# come up with every oriel session. They are built from what is
+# committed in the oriel-desk repository beside this one
+# (../../../oriel-desk) and in those it is built with, cloned side by
+# side as they are kept: oriel-ui, oriel-ipc and oriel, whose wire
+# format and protocols oriel-ui and oriel-screencast speak; or from
+# those under ORIEL_REPOS when that is set. What lies uncommitted in the
+# working copies does not go along. How they are built and where their
+# files go is ../../recipe.sh, which Debian's and Fedora's packages
+# share.
+#
+#   cd packaging/arch/oriel-desk && makepkg -si
+
+pkgname=oriel-desk
+pkgver=0.1.0.r0.g0000000
+pkgrel=1
+pkgdesc='The interface of the oriel desktop, drawn with oriel-ui, and the services it shows'
+arch=(x86_64)
+url='https://github.com/oriel-desktop/oriel'
+license=(MIT)
+# oriel-record's FFmpeg bindings and oriel-screencast's PipeWire ones
+# are generated with clang, and found with pkg-config; oriel-im links
+# librime.
+makedepends=(cargo git shaderc clang pkgconf)
+options=(!lto !debug)
+# The services were packages of their own, oriel-config among them; the
+# interface before it is no more; oriel-im's window of settings is a tab
+# of oriel-settings. The portal backend was a package of its own too,
+# made beside oriel, and oriel-portal and oriel-daemon before that.
+provides=(oriel-notify oriel-share oriel-record oriel-im oriel-osk oriel-config
+          xdg-desktop-portal-oriel oriel-portal oriel-daemon)
+conflicts=(oriel-notify oriel-share oriel-record oriel-im oriel-osk
+           oriel-shell oriel-config oriel-im-settings
+           xdg-desktop-portal-oriel oriel-portal oriel-daemon)
+replaces=(oriel-notify oriel-share oriel-record oriel-im oriel-osk
+          oriel-shell oriel-config oriel-im-settings
+          xdg-desktop-portal-oriel oriel-portal oriel-daemon)
+# oriel is not among these, though the interface is for it: oriel
+# depends on this, as on everything its session starts.
+depends=(
+  gcc-libs
+  glibc
+  # What oriel-ui draws and reads with: Vulkan on the GPU, fonts and the
+  # keyboard's keymaps.
+  vulkan-icd-loader
+  vulkan-driver
+  fontconfig
+  libxkbcommon
+  # The password of the lock, checked by PAM (opened by dlopen).
+  pam
+  # The services it shows and sets: the network, Bluetooth, the battery
+  # and the power profile, the user's account (its password changed by
+  # shadow's passwd), sound, the name of the machine, and what is
+  # trashed or opened (gio).
+  networkmanager
+  bluez
+  upower
+  power-profiles-daemon
+  accountsservice
+  shadow
+  pipewire-pulse
+  systemd
+  glib2
+  # What oriel-record encodes with, and finds the GPU through.
+  ffmpeg
+  mesa
+  # The portal backend: the portal it answers for, GTK's backend, which
+  # answers what it leaves (and the keyring, Secret), the session bus
+  # that starts it, and PipeWire, through which oriel-screencast shows
+  # screens (and whose pw-play rings notifications' chime and the sound
+  # loudness makes as it changes).
+  xdg-desktop-portal
+  xdg-desktop-portal-gtk
+  gnome-keyring
+  dbus
+  pipewire
+  # oriel-im: librime, and since Arch has no package of all of librime's
+  # data, what every schema needs (rime-prelude, rime-essay) and one
+  # schema to start with.
+  librime
+  rime-prelude
+  rime-essay
+  rime-luna-pinyin
+  # Its icons, and text in every language, Chinese and emoji among them.
+  adwaita-icon-theme
+  noto-fonts
+  noto-fonts-cjk
+  noto-fonts-emoji
+)
+optdepends=('oriel-airplay: casting the screen to AirPlay receivers'
+            'sound-theme-freedesktop: what those sound like'
+            'bluez-obex: files to and from paired Bluetooth devices'
+            'intel-media-driver: recording on Intel graphics'
+            'rime-pinyin-simp: pinyin in simplified characters'
+            'rime-double-pinyin: double pinyin'
+            'rime-wubi: wubi'
+            'rime-cangjie: cangjie')
+_repos=${ORIEL_REPOS:-$startdir/../../..}
+source=("oriel-desk::git+file://$_repos/oriel-desk"
+        "oriel-ui::git+file://$_repos/oriel-ui"
+        "oriel-ipc::git+file://$_repos/oriel-ipc"
+        "oriel::git+file://$_repos/oriel"
+        recipe.sh)
+sha256sums=(SKIP SKIP SKIP SKIP SKIP)
+
+pkgver() { "$srcdir/recipe.sh" version oriel-desk "$srcdir"; }
+prepare() { "$srcdir/recipe.sh" fetch oriel-desk "$srcdir"; }
+build() { "$srcdir/recipe.sh" build oriel-desk "$srcdir"; }
+package() { "$srcdir/recipe.sh" stage oriel-desk "$srcdir" "$pkgdir"; }

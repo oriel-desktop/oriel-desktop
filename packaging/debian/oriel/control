@@ -1,0 +1,44 @@
+Source: oriel
+Section: x11
+Priority: optional
+Maintainer: oriel packaging <packaging@oriel.invalid>
+Build-Depends: debhelper-compat (= 13),
+               pkgconf,
+               libseat-dev,
+               libinput-dev,
+               libxkbcommon-dev,
+               libgbm-dev,
+               libegl-dev,
+               libgles-dev,
+               libudev-dev
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/oriel-desktop/oriel
+
+Package: oriel
+Architecture: amd64
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+# What the session starts beside the compositor: the interface, with
+# the portal backend. X11 programs are not shown on Debian, which has no
+# xwayland-satellite; the session leaves them out without it.
+         oriel-desk,
+# What draws with GLES, and the text it draws itself.
+         libegl-mesa0,
+         libgl1-mesa-dri,
+         fonts-noto-core | fonts-dejavu-core,
+# What the session runs: the journal (systemd-cat), the user's systemd
+# and session bus, the lock of the display it chooses (flock); and what
+# oriel-run does: applications as services (systemd-run), and what opens
+# a file (gio); and what oriel-webapp waits with (curl, flock).
+         systemd,
+         dbus-user-session,
+         util-linux,
+         libglib2.0-bin,
+         curl
+Suggests: chromium
+Description: stacking Wayland compositor
+ oriel is a stacking Wayland compositor written from scratch, with the
+ session that starts the oriel desktop: its systemd user units and the
+ entry the display manager offers at login; and oriel-ctrl, its own
+ socket from the command line.

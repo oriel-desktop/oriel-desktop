@@ -1,0 +1,98 @@
+Source: oriel-desk
+Section: x11
+Priority: optional
+Maintainer: oriel packaging <packaging@oriel.invalid>
+# oriel-ui compiles its shaders with glslc; oriel-record's FFmpeg
+# bindings and oriel-screencast's PipeWire ones are generated with clang
+# and found with pkg-config; oriel-im links librime.
+Build-Depends: debhelper-compat (= 13),
+               clang,
+               libclang-dev,
+               pkgconf,
+               glslc,
+               libgbm-dev,
+               libxkbcommon-dev,
+               librime-dev,
+               libavcodec-dev,
+               libavdevice-dev,
+               libavfilter-dev,
+               libavformat-dev,
+               libavutil-dev,
+               libswresample-dev,
+               libswscale-dev,
+               libpipewire-0.3-dev
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/oriel-desktop/oriel
+
+Package: oriel-desk
+Architecture: amd64
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+# What oriel-ui draws with, opened while it runs: Vulkan on the GPU.
+         libvulkan1,
+         mesa-vulkan-drivers | vulkan-icd,
+         fontconfig,
+# The password of the lock, checked by PAM (opened by dlopen).
+         libpam0g,
+# The services it shows and sets: the network, Bluetooth, the battery
+# and the power profile, the user's account (its password changed by
+# passwd), sound, the name of the machine, and what is trashed or opened
+# (gio).
+         network-manager,
+         bluez,
+         upower,
+         power-profiles-daemon,
+         accountsservice,
+         passwd,
+         pipewire-pulse,
+         systemd,
+         libglib2.0-bin,
+# The portal backend: the portal it answers for, GTK's backend, which
+# answers what it leaves (and the keyring, Secret), the session bus that
+# starts it, and PipeWire, through which oriel-screencast shows screens.
+         xdg-desktop-portal,
+         xdg-desktop-portal-gtk,
+         gnome-keyring,
+         dbus-user-session,
+         pipewire,
+# oriel-im: what every schema of Rime needs, and one schema to start
+# with.
+         rime-prelude,
+         rime-essay,
+         rime-data-luna-pinyin,
+# Its icons, and text in every language, Chinese and emoji among them.
+         adwaita-icon-theme,
+         fonts-noto-core,
+         fonts-noto-cjk,
+         fonts-noto-color-emoji
+# The portal backend was a package of its own, made beside oriel.
+Breaks: xdg-desktop-portal-oriel
+Replaces: xdg-desktop-portal-oriel
+Provides: xdg-desktop-portal-oriel
+# Casting, which the quick settings show when it is there; the chime of
+# notifications and the sound loudness makes as it changes (pw-play);
+# files to and from paired Bluetooth devices; and recording on the GPU.
+Recommends: oriel-airplay,
+            pipewire-bin,
+            sound-theme-freedesktop,
+            bluez-obexd,
+            mesa-va-drivers
+Suggests: intel-media-va-driver,
+          rime-data-pinyin-simp,
+          rime-data-double-pinyin,
+          rime-data-wubi,
+          rime-data-cangjie5
+Description: interface of the oriel desktop
+ The wallpaper and the files on the desktop, the dock, the quick
+ settings, notifications and the bar; oriel-config, which keeps every
+ program's settings, and the settings window, oriel-settings; the lock,
+ oriel-desk-lock; and the services it shows: notifications
+ (oriel-notify), Nearby Share with Android devices (oriel-share and its
+ window oriel-share-ui), screen recording on the GPU (oriel-record), the
+ input method (oriel-im, librime behind input-method-v2), the
+ on-screen keyboard (oriel-osk) and the portal backend
+ (xdg-desktop-portal-oriel: global shortcuts, screenshots, screen
+ casting and remote desktop, wallpapers, the portal's appearance
+ settings and org.freedesktop.ScreenSaver, and which portal backend
+ answers what). All come up with every oriel session.

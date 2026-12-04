@@ -1,0 +1,5 @@
+# What makepkg leaves here when run in place.
+/src/
+/pkg/
+/oriel/
+*.pkg.tar.*

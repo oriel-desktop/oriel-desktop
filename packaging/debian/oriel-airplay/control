@@ -1,0 +1,29 @@
+Source: oriel-airplay
+Section: video
+Priority: optional
+Maintainer: oriel packaging <packaging@oriel.invalid>
+Build-Depends: debhelper-compat (= 13),
+               clang,
+               libclang-dev,
+               pkgconf,
+               libgbm-dev,
+               libavcodec-dev,
+               libavdevice-dev,
+               libavfilter-dev,
+               libavformat-dev,
+               libavutil-dev,
+               libswresample-dev,
+               libswscale-dev
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/oriel-desktop/oriel
+
+Package: oriel-airplay
+Architecture: amd64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+# The sound of the machine, and encoding on the GPU.
+Recommends: pipewire-pulse, mesa-va-drivers
+Suggests: intel-media-va-driver
+Description: casting for the oriel desktop
+ Mirrors a screen to AirPlay receivers. A service of the user's that
+ comes up with every oriel session, driven over its socket.

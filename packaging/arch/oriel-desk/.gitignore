@@ -1,0 +1,8 @@
+# What makepkg leaves here when run in place.
+/src/
+/pkg/
+/oriel-desk/
+/oriel-ui/
+/oriel-ipc/
+/oriel/
+*.pkg.tar.*

@@ -1,0 +1,35 @@
+#!/usr/bin/make -f
+# The same for every group: the source package is named after the group,
+# and recipe.sh, put beside this file by build.sh, does the work. The
+# crates come from crates.io as cargo has them, not as Debian's own
+# packages, and Rust from rustup.
+
+group := $(shell dpkg-parsechangelog -S Source)
+export LIBEXECDIR = /usr/libexec
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	debian/recipe.sh fetch $(group) .
+
+override_dh_auto_build:
+	debian/recipe.sh build $(group) .
+
+# The tests want a GPU and a session, which a build has neither of.
+override_dh_auto_test:
+
+# Each package's files go straight where dh makes it from. The licence
+# is its copyright file on Debian, not in /usr/share/licenses.
+override_dh_auto_install:
+	for package in $$(dh_listpackages); do \
+		debian/recipe.sh stage $$package . debian/$$package; \
+		rm -rf debian/$$package/usr/share/licenses; \
+	done
+
+# Release builds carry no debugging information: no -dbgsym packages to
+# make, nothing for dwz to do.
+override_dh_strip:
+	dh_strip --no-automatic-dbgsym
+
+override_dh_dwz:
